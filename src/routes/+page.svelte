@@ -195,8 +195,7 @@
         {#each results as result, index (result.entry_id)}
           <button
             type="button"
-            class:selected={index === selectedIndex}
-            class="result"
+            class={{ result: true, selected: index === selectedIndex }}
             onclick={() => openResult(result)}
             onmouseenter={() => {
               selectedIndex = index;
