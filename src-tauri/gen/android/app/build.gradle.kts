@@ -14,6 +14,13 @@ val tauriProperties = Properties().apply {
     }
 }
 
+val keystoreProperties = Properties().apply {
+    val propFile = rootProject.file("keystore.properties")
+    if (propFile.exists()) {
+        propFile.inputStream().use { load(it) }
+    }
+}
+
 android {
     compileSdk = 37
     namespace = "com.a_bcd.lmdict"
@@ -24,6 +31,20 @@ android {
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+    }
+    signingConfigs {
+        create("release") {
+            storeFile = file(
+                keystoreProperties.getProperty("storeFile")
+                    ?: error("storeFile is missing from keystore.properties")
+            )
+            storePassword = keystoreProperties.getProperty("storePassword")
+                ?: error("storePassword is missing from keystore.properties")
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+                ?: error("keyAlias is missing from keystore.properties")
+            keyPassword = keystoreProperties.getProperty("keyPassword")
+                ?: error("keyPassword is missing from keystore.properties")
+        }
     }
     buildTypes {
         getByName("debug") {
@@ -39,6 +60,7 @@ android {
             }
         }
         getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
             optimization {
                enable = true
             }

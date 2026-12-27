@@ -113,7 +113,11 @@
     z-index: 30;
     display: grid;
     place-items: center;
-    padding: 20px;
+    padding:
+      max(20px, env(safe-area-inset-top, 0px))
+      max(20px, env(safe-area-inset-right, 0px))
+      max(20px, env(safe-area-inset-bottom, 0px))
+      max(20px, env(safe-area-inset-left, 0px));
     box-sizing: border-box;
   }
 
@@ -131,6 +135,7 @@
     z-index: 1;
     width: min(620px, 100%);
     max-height: min(720px, calc(100vh - 40px));
+    max-height: min(720px, calc(100dvh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
     overflow: auto;
     padding: 22px;
     border: 1px solid #c6d5de;
@@ -207,11 +212,15 @@
   @media (max-width: 760px) {
     .settings-layer {
       align-items: end;
-      padding: 8px;
+      padding:
+        max(8px, env(safe-area-inset-top, 0px))
+        max(8px, env(safe-area-inset-right, 0px))
+        max(8px, env(safe-area-inset-bottom, 0px))
+        max(8px, env(safe-area-inset-left, 0px));
     }
 
     .settings-panel {
-      max-height: calc(100dvh - 16px);
+      max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       padding: 18px 14px;
       border-radius: 16px 16px 10px 10px;
     }

@@ -188,17 +188,22 @@
 
   main {
     height: 100vh;
+    height: 100dvh;
     display: grid;
     grid-template-columns: minmax(270px, 330px) minmax(0, 1fr);
     gap: 12px;
-    padding: 12px;
+    padding:
+      max(12px, env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      max(12px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px));
     box-sizing: border-box;
   }
 
   .toast {
     position: fixed;
     left: 50%;
-    bottom: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     z-index: 40;
     max-width: min(520px, calc(100vw - 32px));
     padding: 11px 16px;
@@ -218,10 +223,15 @@
 
     main {
       height: 100dvh;
+      min-height: 0;
       grid-template-columns: 1fr;
       grid-template-rows: minmax(190px, 42vh) minmax(0, 1fr);
       gap: 8px;
-      padding: 8px;
+      padding:
+        max(8px, env(safe-area-inset-top, 0px))
+        max(8px, env(safe-area-inset-right, 0px))
+        max(8px, env(safe-area-inset-bottom, 0px))
+        max(8px, env(safe-area-inset-left, 0px));
     }
   }
 </style>

@@ -14,3 +14,7 @@ vite.config.ts.timestamp-*
 *.ldpack.part
 .cache/
 
+# Android release signing secrets
+src-tauri/gen/android/keystore.properties
+*.jks
+*.keystore
