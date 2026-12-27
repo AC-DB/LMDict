@@ -18,7 +18,7 @@
 
 Windows：
 
-1. 下载并运行 `LMDict_0.1.0_x64-setup.exe`。
+1. 下载并运行 `LMDict_0.1.1_x64-setup.exe`。
 2. 启动后即可离线查词和查看图片。
 3. 当前安装包未购买代码签名证书，SmartScreen 可能显示“未知发布者”。
 
@@ -62,6 +62,14 @@ Android：
 - 应用内下载音频包、自动更新和远程遥测。
 - 账号系统或跨设备同步。
 - 多架构 Android Release APK；当前产物仅包含 `arm64-v8a`。
+
+### v0.1.1 更新
+
+- 补充 MIT 开源许可证。
+- 更换全新的 LMdict 桌面和 Android 图标。
+- 精确查询和前缀查询合并为一次二分搜索，本机基准耗时降低约 55%～70%。
+- Android 首次复制基础包改用 1 MiB 缓冲区，并增加完整性检查。
+- 搜索防抖由 90 ms 调整为 60 ms。
 
 ## 数据与卸载行为
 
@@ -133,8 +141,8 @@ pnpm tauri build
 
 产物位于 `src-tauri/target/release/bundle/`：
 
-- `nsis/LMDict_0.1.0_x64-setup.exe`
-- `msi/LMDict_0.1.0_x64_en-US.msi`
+- `nsis/LMDict_0.1.1_x64-setup.exe`
+- `msi/LMDict_0.1.1_x64_en-US.msi`
 
 Android：
 
@@ -162,6 +170,16 @@ GitHub Release 附带：
 ## 数据格式
 
 LD6P 数据格式见 [docs/PACK_FORMAT.md](docs/PACK_FORMAT.md)。转换器与数据构建说明位于总入口项目的 `projects/longman-dictionary/` 目录。
+
+## 应用图标
+
+- 原始图标：app-icon.png
+- Android 自适应背景：android-bg.png
+- 生成清单：app-icon-manifest.json
+
+需要重新生成桌面和 Android 图标时运行：
+
+    pnpm tauri icon .\app-icon-manifest.json
 
 ## 许可证
 

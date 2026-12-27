@@ -3,7 +3,7 @@ use std::fs;
 #[cfg(target_os = "android")]
 use std::fs::File;
 #[cfg(target_os = "android")]
-use std::io;
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
@@ -18,6 +18,25 @@ pub(crate) const AUDIO_WORD_FILE: &str = "longman6-audio-word.ldpack";
 pub(crate) const AUDIO_EXAMPLE_FILE: &str = "longman6-audio-example.ldpack";
 #[cfg(target_os = "android")]
 const EXPECTED_BASE_PACK_SIZE: u64 = 199_786_174;
+#[cfg(target_os = "android")]
+const COPY_BUFFER_SIZE: usize = 1024 * 1024;
+
+#[cfg(target_os = "android")]
+fn copy_with_buffer(reader: &mut impl Read, writer: &mut impl Write) -> io::Result<u64> {
+    let mut buffer = vec![0_u8; COPY_BUFFER_SIZE];
+    let mut copied = 0_u64;
+    loop {
+        let read = reader.read(&mut buffer)?;
+        if read == 0 {
+            break;
+        }
+        writer.write_all(&buffer[..read])?;
+        copied = copied
+            .checked_add(read as u64)
+            .ok_or_else(|| io::Error::other("copy size overflow"))?;
+    }
+    Ok(copied)
+}
 
 pub(crate) struct AppState {
     pub(crate) base: Arc<PackReader>,
@@ -94,7 +113,16 @@ pub(crate) fn prepare_base_pack<R: Runtime>(
         let mut source = app.fs().open(resource, options)?;
         let temporary = _packs_dir.join(format!("{BASE_PACK_FILE}.part"));
         let mut destination = File::create(&temporary)?;
-        io::copy(&mut source, &mut destination)?;
+        let copied = copy_with_buffer(&mut source, &mut destination)?;
+        if copied != EXPECTED_BASE_PACK_SIZE {
+            drop(destination);
+            drop(source);
+            let _ = fs::remove_file(&temporary);
+            return Err(format!(
+                "base pack copy size mismatch: expected {EXPECTED_BASE_PACK_SIZE}, got {copied}"
+            )
+            .into());
+        }
         destination.sync_all()?;
         drop(destination);
         drop(source);

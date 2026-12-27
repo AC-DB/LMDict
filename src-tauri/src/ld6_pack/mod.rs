@@ -12,3 +12,4 @@ pub use format::{
     normalize_resource_path,
 };
 pub use reader::PackReader;
+pub use search::LookupResults;

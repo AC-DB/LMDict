@@ -65,3 +65,68 @@ fn full_base_pack_meets_contract() {
             .is_none()
     );
 }
+
+#[test]
+fn combined_lookup_preserves_exact_and_prefix_rules() {
+    let path = base_pack_path();
+    if !path.is_file() {
+        eprintln!("skipping combined lookup test: {}", path.display());
+        return;
+    }
+    let reader = PackReader::open(path).expect("open base pack");
+
+    let pronunciation = reader
+        .lookup("  Pronunciation ", 30)
+        .expect("combined lookup");
+    assert_eq!(pronunciation.exact.len(), 1);
+    assert_eq!(pronunciation.prefix.len(), 1);
+    assert_eq!(pronunciation.prefix[0].headword, "pronunciation");
+
+    let run = reader.lookup("run", 30).expect("capped prefix lookup");
+    assert_eq!(run.exact.len(), 1);
+    assert_eq!(run.prefix.len(), 30);
+    assert!(
+        run.prefix
+            .iter()
+            .all(|item| item.normalized.starts_with("run"))
+    );
+
+    let exact_only = reader.lookup("run", 0).expect("exact-only lookup");
+    assert_eq!(exact_only.exact.len(), 1);
+    assert!(exact_only.prefix.is_empty());
+
+    let missing = reader.lookup("zzzzzz", 30).expect("missing lookup");
+    assert!(missing.exact.is_empty());
+    assert!(missing.prefix.is_empty());
+}
+
+#[test]
+#[ignore = "manual lookup performance benchmark"]
+fn lookup_benchmark() {
+    use std::hint::black_box;
+    use std::time::Instant;
+
+    let path = base_pack_path();
+    assert!(path.is_file(), "missing base pack: {}", path.display());
+    let reader = PackReader::open(path).expect("open base pack");
+    let queries = ["pronunciation", "abandon", "run", "a", "zzzzzz"];
+    const ITERATIONS: u32 = 2_000;
+
+    for query in queries {
+        for _ in 0..50 {
+            black_box(reader.lookup(query, 30).expect("warmup lookup"));
+        }
+        let start = Instant::now();
+        let mut result_count = 0usize;
+        for _ in 0..ITERATIONS {
+            let result = black_box(reader.lookup(query, 30).expect("lookup"));
+            result_count += result.exact.len() + result.prefix.len();
+        }
+        let elapsed = start.elapsed();
+        println!(
+            "{query:>13}: {:>8.2} us/query (results={})",
+            elapsed.as_secs_f64() * 1_000_000.0 / f64::from(ITERATIONS),
+            result_count / ITERATIONS as usize
+        );
+    }
+}

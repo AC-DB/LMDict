@@ -29,15 +29,14 @@ pub(crate) fn ld6_lookup(
     limit: Option<usize>,
 ) -> Result<LookupResponse, String> {
     let limit = limit.unwrap_or(30).clamp(1, 100);
-    let exact = state
+    let results = state
         .base
-        .lookup_exact(query.trim())
+        .lookup(query.trim(), limit)
         .map_err(|error| error.to_string())?;
-    let prefix = state
-        .base
-        .lookup_prefix(query.trim(), limit)
-        .map_err(|error| error.to_string())?;
-    Ok(LookupResponse { exact, prefix })
+    Ok(LookupResponse {
+        exact: results.exact,
+        prefix: results.prefix,
+    })
 }
 
 #[tauri::command]

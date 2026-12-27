@@ -13,6 +13,8 @@
     onToast: (message: string) => void;
   } = $props();
 
+  const SEARCH_DEBOUNCE_MS = 60;
+
   let inputElement = $state<HTMLInputElement>();
   let query = $state("");
   let results = $state<SearchResult[]>([]);
@@ -64,7 +66,7 @@
     loading = true;
     debounceTimer = setTimeout(() => {
       void runSearch(value, token);
-    }, 90);
+    }, SEARCH_DEBOUNCE_MS);
   }
 
   function chooseResult(result: SearchResult) {
