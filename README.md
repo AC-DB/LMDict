@@ -162,3 +162,9 @@ GitHub Release 附带：
 ## 数据格式
 
 LD6P 数据格式见 [docs/PACK_FORMAT.md](docs/PACK_FORMAT.md)。转换器与数据构建说明位于总入口项目的 `projects/longman-dictionary/` 目录。
+
+## 许可证
+
+本仓库源代码采用 MIT License，见 [LICENSE](LICENSE)。
+
+词典正文、图片、音频及原始 LD6P 数据包来自第三方词典资料，不属于源代码 MIT 许可证的授权范围；使用或分发数据包时应遵守相应权利人的许可和适用法律。

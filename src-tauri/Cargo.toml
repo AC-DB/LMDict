@@ -3,6 +3,7 @@ name = "lmdict"
 version = "0.1.0"
 description = "Offline Longman dictionary for Windows and Android"
 authors = ["A-bcd"]
+license = "MIT"
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
