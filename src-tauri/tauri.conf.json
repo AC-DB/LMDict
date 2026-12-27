@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "lmdict",
+  "productName": "LMDict",
   "version": "0.1.0",
   "identifier": "com.a-bcd.lmdict",
   "build": {
@@ -12,9 +12,9 @@
   "app": {
     "windows": [
       {
-        "title": "lmdict",
-        "width": 800,
-        "height": 600
+        "title": "LMDict",
+        "width": 960,
+        "height": 680
       }
     ],
     "security": {
@@ -33,3 +33,4 @@
     ]
   }
 }
+

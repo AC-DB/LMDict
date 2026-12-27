@@ -8,3 +8,9 @@ node_modules
 !.env.example
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Local dictionary packs
+*.ldpack
+*.ldpack.part
+.cache/
+
